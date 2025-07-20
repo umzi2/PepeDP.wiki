@@ -192,7 +192,7 @@ Additional details:
 * Files that already exist in the destination folder are skipped.
 * The total number of successfully moved files is reported.
 
-### Threshold-Based Image Filtering (Using IQA)
+## Threshold-Based Image Filtering (Using IQA)
 
 This module allows you to automatically filter out low-quality images from a directory using various Image Quality Assessment (IQA) algorithms.
 
@@ -225,7 +225,7 @@ alg()
 
 ---
 
-## Common Parameters
+### Common Parameters
 
 * **`img_dir`** *(str)* — Path to the directory containing images to be evaluated.
 * **`batch_size=8`** *(int)* — Number of images processed simultaneously (batches).
