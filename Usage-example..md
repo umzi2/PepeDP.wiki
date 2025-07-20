@@ -97,3 +97,109 @@ Function to compute the distance between two embeddings:
 * `euclid_dist(...)`: standard L2 (Euclidean) distance;
 * `cosine_dist(...)`: cosine distance, commonly used with transformer-based models such as DINOv2.
 
+
+Ниже приведён формально оформленный, структурированный и переведённый на английский язык текст с описанием кода и функций:
+
+---
+
+## Duplicate Image Detection and Removal
+
+The following example demonstrates how to detect and move duplicate images within a folder based on embedding similarity.
+
+```python
+from pepedp.embedding.embedding_class import ImgToEmbedding
+from pepedp.embedding.enum import EmbeddedModel
+from pepedp.scripts.utils.deduplicate import (
+    create_embedd,
+    filtered_pairs,
+    move_duplicate_files,
+)
+from pepedp.scripts.utils.distance import euclid_dist
+
+# Generate embeddings for all images in the "input" folder
+embedded = create_embedd(
+    img_folder="input",
+    embedder=ImgToEmbedding(
+        model=EmbeddedModel.ConvNextS,  # Using ConvNext Small model
+        amp=True,                       # Enable mixed precision (float16) for faster processing
+        scale=4                        # Downscale images by a factor of 4 before embedding
+    ),
+)
+
+# Find pairs of similar images based on Euclidean distance
+paired = filtered_pairs(
+    embeddings=embedded,       # Embeddings dictionary: {filename: embedding}
+    dist_func=euclid_dist,     # Distance metric: Euclidean distance
+    threshold=1.5              # Distance threshold below which images are considered duplicates
+)
+
+# Move identified duplicate files to the "duplicate" folder
+move_duplicate_files(
+    duplicates_dict=paired,    # Dictionary with detected duplicate pairs
+    src_dir="input",           # Source directory of images
+    dst_dir="duplicate",       # Destination directory for duplicates
+)
+```
+
+---
+
+### Internal Functions Overview
+
+#### `create_embedd(...)`
+
+```python
+def create_embedd(img_folder: str, embedder: ImgToEmbedding = ImgToEmbedding()):
+```
+
+Generates embeddings for all images in the specified folder.
+
+* **`img_folder`** — path to the folder containing images.
+* **`embedder`** — image embedding model instance (default is `ConvNextS`).
+* **Returns:** a dictionary where keys are filenames and values are embeddings.
+
+---
+
+#### `filtered_pairs(...)`
+
+```python
+def filtered_pairs(embeddings, dist_func=euclid_dist, threshold=1.5, device_str=None):
+```
+
+Finds pairs of images whose embeddings are closer than a specified threshold.
+
+* **`embeddings`** — dictionary of embeddings `{filename: embedding}`.
+* **`dist_func`** — function to calculate distance between two embeddings (e.g., Euclidean or cosine).
+* **`threshold`** — numeric threshold; pairs with distance below this are considered duplicates.
+* **Operation:** embeddings are batched and compared pairwise asymmetrically (`i` vs. all `j > i`), excluding duplicates.
+* **Output:** a list of pairs `(i, j, distance)` that satisfy the threshold condition.
+
+---
+
+#### `move_duplicate_files(...)`
+
+```python
+def move_duplicate_files(duplicates_dict, src_dir="", dst_dir=""):
+```
+
+Moves files marked as duplicates from the source to the destination directory.
+
+* **`duplicates_dict`** — dictionary returned by `filtered_pairs` containing:
+
+  * `names`: list of all file names.
+  * `filtered_pairs`: list of tuples `(i, j, distance)` representing duplicate pairs.
+* **`src_dir`** — source directory containing original images.
+* **`dst_dir`** — destination directory where duplicates will be moved.
+* Uses `shutil.move(...)` to perform file operations.
+
+Additional details:
+
+* Files not found in the source directory are logged.
+* Files that already exist in the destination folder are skipped.
+* The total number of successfully moved files is reported.
+
+---
+
+Если потребуется, могу дополнить разделом с примерами логирования или обработки ошибок.
+
+
+
