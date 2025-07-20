@@ -8,6 +8,7 @@ The `BestTile` module is designed to automatically extract the most informative 
 from pepedp.enum import ProcessType
 from pepedp.scripts.utils.best_tile import BestTile
 from pepedp.scripts.utils.complexity.laplacian import LaplacianComplexity
+# from pepedp.scripts.utils.complexity.ic9600 import IC9600Complexity
 
 bt = BestTile(
     in_folder="input_folder",            # Path to the folder containing source images
