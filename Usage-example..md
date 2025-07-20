@@ -1,4 +1,4 @@
-### Best Tile Extraction
+## Best Tile Extraction
 
 The `BestTile` module is designed to automatically extract the most informative and detailed tiles from input images. It can be used to prepare high-quality samples for training or analysis by selecting regions with the highest structural complexity.
 
@@ -34,7 +34,7 @@ The `func` argument defines the complexity evaluation strategy used to rank and 
 
 These methods help ensure that only the most structurally informative tiles are selected for downstream tasks.
 
-### Video Frame Extraction with Embedding-Based Deduplication
+## Video Frame Extraction with Embedding-Based Deduplication
 
 The `VideoToFrame` utility allows you to extract key frames from a video by measuring visual differences between frames using image embeddings. This method ensures that only significantly different frames are retained, making it useful for dataset curation and redundancy reduction.
 
