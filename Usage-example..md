@@ -97,11 +97,6 @@ Function to compute the distance between two embeddings:
 * `euclid_dist(...)`: standard L2 (Euclidean) distance;
 * `cosine_dist(...)`: cosine distance, commonly used with transformer-based models such as DINOv2.
 
-
-Ниже приведён формально оформленный, структурированный и переведённый на английский язык текст с описанием кода и функций:
-
----
-
 ## Duplicate Image Detection and Removal
 
 The following example demonstrates how to detect and move duplicate images within a folder based on embedding similarity.
@@ -197,9 +192,7 @@ Additional details:
 * Files that already exist in the destination folder are skipped.
 * The total number of successfully moved files is reported.
 
----
 
-Если потребуется, могу дополнить разделом с примерами логирования или обработки ошибок.
 
 
 
