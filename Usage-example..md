@@ -192,10 +192,6 @@ Additional details:
 * Files that already exist in the destination folder are skipped.
 * The total number of successfully moved files is reported.
 
-Вот формализованный и структурированный перевод на английский язык с пояснениями:
-
----
-
 ### Threshold-Based Image Filtering (Using IQA)
 
 This module allows you to automatically filter out low-quality images from a directory using various Image Quality Assessment (IQA) algorithms.
@@ -242,11 +238,5 @@ alg()
   * Sorts images that passed the `threshold` by quality score.
   * Keeps (or moves) only the top `median_threshold` fraction (e.g., `0.8` = top 80%).
 * **`move_folder=None`** *(str or None)* — If specified, high-quality images are **moved** to this directory instead of deleting the low-quality ones. If `None`, images failing the threshold are **deleted**.
-
----
-
-This approach is effective for cleaning datasets by removing blurry, overcompressed, or detail-lacking images, while optionally preserving the highest quality subset.
-
-Let me know if you need visualization of the filtering process or integration into a pipeline.
 
 
