@@ -192,7 +192,61 @@ Additional details:
 * Files that already exist in the destination folder are skipped.
 * The total number of successfully moved files is reported.
 
+Вот формализованный и структурированный перевод на английский язык с пояснениями:
 
+---
 
+### Threshold-Based Image Filtering (Using IQA)
+
+This module allows you to automatically filter out low-quality images from a directory using various Image Quality Assessment (IQA) algorithms.
+
+#### Example Usage
+
+```python
+from pepedp.torch_enum import ThresholdAlg
+
+thread_type = ThresholdAlg.HIPERIQA
+
+alg = thread_type.value(
+    img_dir="input",           # Directory containing images to process
+    batch_size=8,              # Number of images processed in a batch
+    threshold=0.5,             # Threshold for quality score (see notes below)
+    median_threshold=0.5,      # Percentage of top-quality images to keep or move
+    move_folder=None           # Destination directory; if None, low-quality images are deleted
+)
+alg()
+```
+
+---
+
+### `ThresholdAlg` Options
+
+`ThresholdAlg` is an enumeration that currently supports the following five algorithms:
+
+* **HIPERIQA**, **ANIIQA**, **TOPIQ** — General-purpose IQA models that return scores in the range **0 (poor)** to **1 (excellent)**.
+* **BLOCKINESS** — Detects JPEG compression artifacts. A **higher score indicates worse quality**. Thresholding is **inverted**: images **above** the threshold are discarded.
+* **IC9600** — Evaluates the amount of structural detail in an image. Useful for keeping only rich-content samples **0 (poor)** to **1 (excellent)**.
+
+---
+
+### Common Parameters
+
+* **`img_dir`** *(str)* — Path to the directory containing images to be evaluated.
+* **`batch_size=8`** *(int)* — Number of images processed simultaneously (batches).
+* **`threshold=0.5`** *(float)* — The cutoff value for IQA:
+
+  * For most models (HIPERIQA, ANIIQA, etc.): images **below** the threshold are considered low quality.
+  * For `BLOCKINESS`: images **above** the threshold are discarded due to higher compression artifacts.
+* **`median_threshold=0.5`** *(float, optional)* — If set to a non-zero value, the algorithm:
+
+  * Sorts images that passed the `threshold` by quality score.
+  * Keeps (or moves) only the top `median_threshold` fraction (e.g., `0.8` = top 80%).
+* **`move_folder=None`** *(str or None)* — If specified, high-quality images are **moved** to this directory instead of deleting the low-quality ones. If `None`, images failing the threshold are **deleted**.
+
+---
+
+This approach is effective for cleaning datasets by removing blurry, overcompressed, or detail-lacking images, while optionally preserving the highest quality subset.
+
+Let me know if you need visualization of the filtering process or integration into a pipeline.
 
 
