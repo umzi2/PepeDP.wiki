@@ -33,3 +33,67 @@ The `func` argument defines the complexity evaluation strategy used to rank and 
 * `IC9600Complexity`: utilizes a neural network model to detect areas rich in fine-grained details.
 
 These methods help ensure that only the most structurally informative tiles are selected for downstream tasks.
+
+### Video Frame Extraction with Embedding-Based Deduplication
+
+The `VideoToFrame` utility allows you to extract key frames from a video by measuring visual differences between frames using image embeddings. This method ensures that only significantly different frames are retained, making it useful for dataset curation and redundancy reduction.
+
+#### Example Usage
+
+```python
+from pepedp.embedding.embedding_class import ImgToEmbedding
+from pepedp.embedding.enum import EmbeddedModel
+from pepedp.scripts.utils.distance import euclid_dist
+from pepedp.scripts.utils.video_to_frames import VideoToFrame
+
+vtf = VideoToFrame(
+    embedder=ImgToEmbedding(
+        model=EmbeddedModel.ConvNextS,  # Embedding model (e.g., ConvNeXt Small)
+        amp=True,                       # Enables automatic mixed precision (fp16) if supported
+        scale=4                         # Downscales input image to speed up embedding
+    ),
+    threshold=0.4,                      # Distance threshold: only sufficiently different frames are saved
+    distance_fn=euclid_dist            # Distance function between embeddings (Euclidean)
+)
+
+vtf("video.mp4", "extracted_video")    # Extracts and saves diverse frames from the input video
+```
+
+---
+
+### Internal Workflow
+
+The `VideoToFrame` class converts a video into a sequence of distinct key frames based on feature vector (embedding) differences. The algorithm proceeds as follows:
+
+1. The video is read frame by frame.
+2. Each frame is passed through an image embedder (e.g., `ConvNeXt`) to obtain a feature vector.
+3. The embedding of the current frame is compared to that of the last saved frame using the specified distance function.
+4. If the distance exceeds the `threshold`, the frame is saved.
+
+---
+
+### Key Parameters Explained
+
+#### `embedder=ImgToEmbedding(...)`
+
+Defines the image embedding model and pre-processing behavior. Supported models include:
+
+* `ConvNextS`, `ConvNextL`: lightweight convolutional models pretrained on ImageNet;
+* `DINOv2` (`VITS`, `VITB`, `VITL`, `VITG`): self-supervised transformer models from Facebook Research, suitable for semantic similarity.
+
+Parameters:
+
+* `scale=4`: input images are downscaled by a factor of 4 before embedding, reducing memory and compute costs.
+* `amp=True`: activates automatic mixed precision (`float16`) for faster inference on compatible hardware.
+
+#### `threshold=0.4`
+
+Defines the minimum distance between the embeddings of two frames required to consider them different. A value in the range of `0.3–0.5` works well for models like `ConvNext`.
+
+#### `distance_fn=euclid_dist`
+
+Function to compute the distance between two embeddings:
+
+* `euclid_dist(...)`: standard L2 (Euclidean) distance;
+* `cosine_dist(...)`: cosine distance, commonly used with transformer-based models such as DINOv2.
+
